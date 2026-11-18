@@ -6,7 +6,7 @@ export type ToolProfileName = "full" | "slim" | "fast";
 export const LOCAL_TOOL_CATALOG = [
   "read_text_file", "read_many", "write_file", "edit_file", "multi_edit", "apply_patch", "glob", "grep", "inspect_files", "list_directory",
   "run_command", "shell_status", "shell_reset", "start_process", "process_output", "node_repl", "ponytail_turn",
-  "git_status", "git_diff", "git_add", "git_commit", "git_restore", "agent_status", "project_context",
+  "git_status", "git_diff", "git_add", "git_commit", "git_restore", "agent_status", "project_context", "set_workspace",
   "remember", "load_path_rules", "list_skills", "load_skill", "rewind", "mcp_servers", "mcp_tools", "mcp_call",
 ];
 
@@ -27,6 +27,7 @@ export const FAST_CHATGPT_TOOLS = new Set([
   "git_diff",
   "agent_status",
   "project_context",
+  "set_workspace",
   "load_path_rules",
   "rewind",
 ]);
@@ -74,6 +75,7 @@ export const SLIM_CHATGPT_TOOLS = new Set([
   "git_restore",
   "agent_status",
   "project_context",
+  "set_workspace",
   "remember",
   "load_path_rules",
   "list_skills",

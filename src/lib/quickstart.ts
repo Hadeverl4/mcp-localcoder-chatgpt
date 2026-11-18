@@ -1,7 +1,7 @@
 export const MCP_QUICKSTART = `
 ## Tool workflow (when agent_status is called)
 1. Project memory + git state are already in MCP instructions from WORKSPACE_PATH.
-2. Call project_context(path) only for a different repo than WORKSPACE_PATH.
+2. Call set_workspace(path) to switch active project permanently (updates .env), or project_context(path) only to inspect another repo.
 3. Prefer inspect_files for search+context and read_many for known files to reduce MCP round-trips; use glob/grep/read_text_file when a narrower primitive is better.
 4. Edit with apply_patch (preferred), multi_edit, or write_file for new files.
 5. run_command auto-backgrounds long commands and prevents multiple heavy build/test jobs from running at once in the same cwd.
@@ -13,6 +13,7 @@ export const MCP_QUICKSTART = `
 All tools return JSON: { ok, tool, summary, data }
 
 ## Tool cheat sheet
+- set_workspace: switch active project directory, update shell cwd + git repo, and persist to .env
 - inspect_files / read_many: batch exploration to reduce network round-trips
 - glob / grep / read_text_file: narrow exploration primitives
 - apply_patch: single-file @@ hunks OR multi-file *** Begin Patch format
@@ -60,6 +61,7 @@ export function buildServerInstructions(
     "## Quick pointers",
     `Workspace roots: ${workspaceRoots.join("; ")}`,
     "agent_status — full tool cheat sheet + apply_patch format",
+    "set_workspace(path) — switch active workspace project and persist to .env",
     "project_context(path) — load CLAUDE.md from another repo",
   ].join("\n");
 

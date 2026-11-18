@@ -20,6 +20,7 @@ export interface ActivityEntry {
 }
 
 const MAX_ENTRIES = parseInt(process.env.ACTIVITY_LOG_MAX || "500", 10);
+const ACTIVITY_LOG_ENABLED = (process.env.MCP_ACTIVITY_LOG_ENABLED ?? "true").toLowerCase() !== "false";
 const entries: ActivityEntry[] = [];
 const listeners = new Set<(entry: ActivityEntry) => void>();
 
@@ -55,6 +56,10 @@ export function appendActivity(partial: Omit<ActivityEntry, "id" | "time"> & { t
     ...partial,
   };
 
+  if (!ACTIVITY_LOG_ENABLED) {
+    return entry;
+  }
+
   entries.push(entry);
   while (entries.length > MAX_ENTRIES) entries.shift();
 
@@ -68,11 +73,13 @@ export function appendActivity(partial: Omit<ActivityEntry, "id" | "time"> & { t
 }
 
 export function subscribeActivity(listener: (entry: ActivityEntry) => void): () => void {
+  if (!ACTIVITY_LOG_ENABLED) return () => {};
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
 export function getRecentActivity(limit = 100, sinceId?: string): ActivityEntry[] {
+  if (!ACTIVITY_LOG_ENABLED) return [];
   const capped = Math.min(Math.max(limit, 1), MAX_ENTRIES);
   if (!sinceId) return [...entries].slice(-capped).reverse();
   const idx = entries.findIndex((e) => e.id === sinceId);
@@ -81,6 +88,7 @@ export function getRecentActivity(limit = 100, sinceId?: string): ActivityEntry[
 }
 
 function writeConsole(entry: ActivityEntry): void {
+  if (!ACTIVITY_LOG_ENABLED) return;
   const sid = entry.session_id ? ` session=${entry.session_id.slice(0, 8)}` : "";
   const dur = entry.duration_ms != null ? ` ${entry.duration_ms}ms` : "";
   const isError = entry.status === "error" || entry.status === "blocked";

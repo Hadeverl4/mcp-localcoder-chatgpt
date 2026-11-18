@@ -77,6 +77,7 @@ Bình thường khi:
 | — | `apply_patch` | Codex/OpenAI style (thêm so với Claude) |
 | — | `git_*`, `git_restore` | Git tools riêng (Claude dùng Bash) |
 | — | `project_context` | Đọc AGENTS.md / CLAUDE.md |
+| — | `set_workspace` | Chuyển thư mục dự án đang làm việc (đổi default relative path, shell cwd, git repo), tự động lưu vào .env |
 
 **Không có trong MCP này** (ChatGPT built-in hoặc MCP khác): `WebSearch`, `WebFetch`, `Task`/subagent, `NotebookEdit`, `LSP`.
 
@@ -84,6 +85,7 @@ Bình thường khi:
 
 | Việc cần làm | Tool |
 |---|---|
+| Đổi sang dự án / repo khác | `set_workspace` (tự động cập nhật .env để lưu vĩnh viễn) |
 | Tìm file theo tên | `glob` |
 | Tìm nội dung | `grep` |
 | Đọc file | `read_text_file` |

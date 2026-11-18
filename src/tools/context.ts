@@ -14,6 +14,8 @@ import { appendAutoMemory } from "../lib/auto-memory.js";
 import { loadPathRulesForFile } from "../lib/path-rules.js";
 import { toolResult } from "../lib/tool-result.js";
 import { loadProjectSkill, loadProjectSkills } from "../lib/skills-loader.js";
+import { getOwnerGuardStatus } from "../lib/owner-guard.js";
+import { switchWorkspace } from "../lib/workspace-manager.js";
 
 
 
@@ -165,6 +167,7 @@ export function registerContextTools(server: McpServer, workspaceRoot: string): 
         },
         admin_ui: `http://127.0.0.1:${process.env.ADMIN_PORT || "3001"}/ui`,
         tool_profile: process.env.CHATGPT_TOOL_PROFILE || "slim",
+        owner_guard: getOwnerGuardStatus(),
       });
     }
   );
@@ -202,6 +205,35 @@ export function registerContextTools(server: McpServer, workspaceRoot: string): 
       const rules = await loadPathRulesForFile(workspaceRoot, validPath);
       await audit({ tool: "load_path_rules", action: "read", target: validPath, status: "ok", details: { rules: rules.length } });
       return toolResult("load_path_rules", { path: validPath, rules, count: rules.length });
+    }
+  );
+
+  server.registerTool(
+    "set_workspace",
+    {
+      title: "Set Workspace",
+      description:
+        "Switch active workspace directory for the session. Updates default relative path resolution, terminal/shell cwd, and git repo target. Persists WORKSPACE_PATH to .env by default so future restarts use the new directory.",
+      inputSchema: {
+        path: z.string().describe("Target workspace directory path (absolute or relative to current workspace)"),
+        persist: z.boolean().optional().default(true).describe("Save to .env for future restarts (default: true)"),
+      },
+      annotations: toolAnnotations("edit"),
+    },
+    async ({ path: targetPath, persist }) => {
+      const result = await switchWorkspace(targetPath, { persist });
+      await audit({
+        tool: "set_workspace",
+        action: "edit",
+        target: result.current_workspace,
+        status: "ok",
+        details: { previous: result.previous_workspace, persisted: result.persisted_to_env },
+      });
+      return toolResult("set_workspace", result, {
+        summary: `Active workspace switched to ${result.current_workspace}${
+          result.persisted_to_env ? " (saved to .env)" : " (session only)"
+        }. Context files: ${result.context_files.join(", ") || "none"}`,
+      });
     }
   );
 }

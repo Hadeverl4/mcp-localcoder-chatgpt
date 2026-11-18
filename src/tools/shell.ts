@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { validatePath } from "../lib/path-security.js";
+import { validatePath, getDefaultCwd } from "../lib/path-security.js";
 import { requireCommandAllowed } from "../lib/permissions.js";
 import { audit } from "../lib/audit.js";
 import { toolAnnotations } from "../lib/tool-annotations.js";
@@ -55,7 +55,7 @@ function runCommandRetryKey(command: string, cwd: string): string {
 }
 
 function commandCwd(workingDirectory: string | undefined, defaultCwd: string): string {
-  return workingDirectory || getShellStatus().cwd || defaultCwd;
+  return workingDirectory || getShellStatus().cwd || getDefaultCwd();
 }
 
 async function persistProcessResumeState(
@@ -363,7 +363,7 @@ export function registerShellTools(server: McpServer, defaultCwd: string, timeou
       annotations: toolAnnotations("edit"),
     },
     async ({ path: dirPath }) => {
-      const cwd = dirPath ? await validatePath(dirPath) : defaultCwd;
+      const cwd = dirPath ? await validatePath(dirPath) : getDefaultCwd();
       resetShellSession(cwd);
       return toolResult("shell_reset", { cwd }, { summary: `shell cwd reset to ${cwd}` });
     }
